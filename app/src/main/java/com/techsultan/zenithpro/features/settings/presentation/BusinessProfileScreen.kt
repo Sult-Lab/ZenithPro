@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -41,8 +40,6 @@ import com.techsultan.zenithpro.core.components.ZenithButton
 import com.techsultan.zenithpro.core.components.ZenithLogoSection
 import com.techsultan.zenithpro.core.components.ZenithPhoneNumberField
 import com.techsultan.zenithpro.core.components.ZenithTopAppBar
-import com.techsultan.zenithpro.core.components.checkAndRequestStoragePermission
-import com.techsultan.zenithpro.core.components.rememberStoragePermissionLauncher
 import com.techsultan.zenithpro.core.util.BusinessConstants
 import org.koin.androidx.compose.koinViewModel
 
@@ -55,7 +52,6 @@ fun BusinessProfileScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHost = remember { SnackbarHostState() }
     var showTypePicker by remember { mutableStateOf(false) }
-    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -75,10 +71,6 @@ fun BusinessProfileScreen(
     ) { uri ->
         uri?.let { viewModel.onLogoSelected(it) }
     }
-
-    val storagePermissionLauncher = rememberStoragePermissionLauncher(
-        onPermissionGranted = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -118,9 +110,7 @@ fun BusinessProfileScreen(
                     ZenithLogoSection(
                         logoUri = state.logoDisplayUri,
                         onPick = {
-                            checkAndRequestStoragePermission(context, storagePermissionLauncher) {
-                                imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                            }
+                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         },
                         onRemove = viewModel::onRemoveLogo
                     )

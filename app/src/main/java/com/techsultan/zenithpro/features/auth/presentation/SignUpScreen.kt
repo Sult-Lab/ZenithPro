@@ -77,8 +77,6 @@ import com.techsultan.zenithpro.R
 import com.techsultan.zenithpro.core.components.ZenithButton
 import com.techsultan.zenithpro.core.components.ZenithLogoSection
 import com.techsultan.zenithpro.core.components.ZenithPhoneNumberField
-import com.techsultan.zenithpro.core.components.checkAndRequestStoragePermission
-import com.techsultan.zenithpro.core.components.rememberStoragePermissionLauncher
 import com.techsultan.zenithpro.core.util.Util.emailRegex
 import com.techsultan.zenithpro.core.util.Util.nigerianLocalPhoneRegex
 import com.techsultan.zenithpro.features.auth.data.remote.SignUpRequest
@@ -110,12 +108,6 @@ fun SignUpScreen(
     ) { uri ->
         uri?.let { businessLogoUri = it }
     }
-
-    val storagePermissionLauncher = rememberStoragePermissionLauncher(
-        onPermissionGranted = {
-            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }
-    )
 
     LaunchedEffect(key1 = state.registrationComplete) {
         if (state.registrationComplete) {
@@ -160,9 +152,7 @@ fun SignUpScreen(
                 ZenithLogoSection(
                     logoUri = businessLogoUri,
                     onPick = {
-                        checkAndRequestStoragePermission(context, storagePermissionLauncher) {
-                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        }
+                        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     },
                     onRemove = { businessLogoUri = null }
                 )

@@ -79,8 +79,6 @@ import com.techsultan.zenithpro.core.components.CustomTextField
 import com.techsultan.zenithpro.core.components.QuantityInput
 import com.techsultan.zenithpro.core.components.ZenithButton
 import com.techsultan.zenithpro.core.components.ZenithTopAppBar
-import com.techsultan.zenithpro.core.components.checkAndRequestStoragePermission
-import com.techsultan.zenithpro.core.components.rememberStoragePermissionLauncher
 import com.techsultan.zenithpro.core.domain.domain.UnitType
 import com.techsultan.zenithpro.core.util.Util.formatPrice
 import com.techsultan.zenithpro.core.util.Util.formatRelativeTime
@@ -213,10 +211,6 @@ fun ProductDetailScreen(
             selectedImageUri = uris.firstOrNull()
         }
     }
-
-    val storagePermissionLauncher = rememberStoragePermissionLauncher(
-        onPermissionGranted = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-    )
 
     Scaffold(
         topBar = {
@@ -363,16 +357,12 @@ fun ProductDetailScreen(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .clickable {
-                                            checkAndRequestStoragePermission(context, storagePermissionLauncher) {
-                                                imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                            }
+                                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                         }
                                 ) {
                                     IconButton(
                                         onClick = {
-                                            checkAndRequestStoragePermission(context, storagePermissionLauncher) {
-                                                imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                            }
+                                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                         },
                                         modifier = Modifier.size(50.dp),
                                         colors = IconButtonDefaults.iconButtonColors(
