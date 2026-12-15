@@ -19,13 +19,13 @@ val TOP_LEVEL_DESTINATIONS = mapOf(
         title = "Dashboard",
         selectedIcon = Icons.Default.Dashboard
     ),
-    Route.Home.Inventory to BottomNavItem(
-        title = "Inventory",
-        selectedIcon = Icons.Default.Inventory
-    ),
     Route.Home.Sales to BottomNavItem(
         title = "Sales",
         selectedIcon = Icons.Default.Receipt
+    ),
+    Route.Home.Inventory to BottomNavItem(
+        title = "Inventory",
+        selectedIcon = Icons.Default.Inventory
     ),
     Route.Home.Reports to BottomNavItem(
         title = "Reports",

@@ -1,5 +1,6 @@
 package com.techsultan.zenithpro.features.customer.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.techsultan.zenithpro.core.manager.SessionManager
@@ -90,6 +91,7 @@ class CustomerDetailViewModel(
         paymentMethod: PaymentMethod,
         notes: String?
     ) {
+        Log.d("Customer Detail View Model", "recordPayment: $amount")
         val customer = _state.value.customer ?: return
         viewModelScope.launch {
             _state.update { it.copy(isPaymentLoading = true) }
@@ -100,6 +102,7 @@ class CustomerDetailViewModel(
                 paymentMethod = paymentMethod,
                 notes         = notes
             )
+            Log.d("Customer Detail View Model", "recordPayment: $result")
             _state.update { it.copy(isPaymentLoading = false) }
             when (result) {
                 is Resource.Success ->
