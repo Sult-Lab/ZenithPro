@@ -289,7 +289,7 @@ fun MainNavGraph(
                         }
                         entry<Route.Expense.AddEditExpenseScreen> {
                             AddEditExpenseScreen(
-                                onSaved = {  },
+                                onSaved = { navigator.goBack() },
                                 onBack = { navigator.goBack() }
                             )
                         }

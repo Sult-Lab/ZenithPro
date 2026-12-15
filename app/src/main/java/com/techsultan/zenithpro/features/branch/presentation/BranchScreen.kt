@@ -19,16 +19,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FilterAlt
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.techsultan.zenithpro.core.components.ZenithTopAppBar
 import com.techsultan.zenithpro.core.util.Util.trimOrNull
 import com.techsultan.zenithpro.features.branch.data.local.BranchEntity
 import org.koin.androidx.compose.koinViewModel
@@ -92,8 +101,8 @@ fun BranchScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHost) },
         topBar = {
-            TopAppBar(
-                title = { Text("Branches") },
+            ZenithTopAppBar(
+                title = "Branches",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
@@ -161,6 +170,7 @@ private fun BranchCard(
     onToggle: () -> Unit,
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
 
     Card(
         shape  = RoundedCornerShape(12.dp),
@@ -168,7 +178,7 @@ private fun BranchCard(
         modifier  = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier          = Modifier.padding(14.dp),
+            modifier = Modifier.padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -191,7 +201,7 @@ private fun BranchCard(
 
             Spacer(Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         branch.name,
@@ -224,21 +234,109 @@ private fun BranchCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-
+            Spacer(modifier = Modifier.weight(1f))
             if (isAdmin) {
                 Row {
-                    Switch(
-                        checked  = branch.isActive,
-                        onCheckedChange = { onToggle() },
-                        modifier = Modifier.scale(0.8f)
-                    )
-                    IconButton(onClick = onEdit) {
-                        Icon(Icons.Default.Edit, null,
+//                    Switch(
+//                        checked  = branch.isActive,
+//                        onCheckedChange = { onToggle() },
+//                        modifier = Modifier.scale(0.8f)
+//                    )
+//                    IconButton(onClick = onEdit) {
+//                        Icon(Icons.Default.Edit, null,
+//                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+//                    }
+//                    IconButton(onClick = { showDeleteDialog = true }) {
+//                        Icon(Icons.Default.Delete, null,
+//                            tint = MaterialTheme.colorScheme.error)
+//                    }
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(Icons.Default.MoreVert, null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    IconButton(onClick = { showDeleteDialog = true }) {
-                        Icon(Icons.Default.Delete, null,
-                            tint = MaterialTheme.colorScheme.error)
+                    Box(
+                        modifier = Modifier
+                            .background(color = Color.Transparent)
+                    ){
+                        DropdownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = { showMenu = false },
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                        ){
+                            DropdownMenuItem(
+                                modifier = Modifier
+                                    .width(200.dp),
+                                text = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            text = if (branch.isActive) "Deactivate Branch" else "Activate Branch",
+                                        )
+                                    }
+                                },
+                                leadingIcon = {
+                                    Switch(
+                                        checked  = branch.isActive,
+                                        onCheckedChange = { onToggle() },
+                                        modifier = Modifier.scale(0.8f)
+                                    )
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    onEdit()
+                                }
+                            )
+                            DropdownMenuItem(
+                                modifier = Modifier
+                                    .width(200.dp),
+                                text = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            text = "Edit Branch",
+                                        )
+                                    }
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = "Edit",
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    onEdit()
+                                }
+                            )
+                            DropdownMenuItem(
+                                modifier = Modifier
+                                    .width(200.dp),
+                                text = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            text = "Delete Branch",
+                                        )
+                                    }
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = "Delete Branch",
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                },
+                                onClick = {
+                                    showMenu= false
+                                    showDeleteDialog = true
+                                }
+                            )
+                        }
                     }
                 }
             }

@@ -28,6 +28,16 @@ class AddEditExpenseViewModel(
     private val analytics: AnalyticsHelper
 ) : ViewModel() {
 
+    companion object {
+        val DEFAULT_CATEGORIES = listOf(
+            "Operational/normal expense",
+            "Non-operating expenses",
+            "Inventory stock purchase",
+            "Raw materials purchase",
+            "TAX"
+        )
+    }
+
     private val _state = MutableStateFlow(AddEditExpenseUiState())
     val state: StateFlow<AddEditExpenseUiState> = _state.asStateFlow()
 
@@ -41,7 +51,7 @@ class AddEditExpenseViewModel(
             it.copy(
                 expenseId   = expense.id,
                 title       = expense.title,
-                amount      = (expense.amount / 100.0).toString(),
+                amount      = expense.amount,
                 category    = expense.category,
                 notes       = expense.notes ?: "",
                 expenseDate = LocalDate.parse(expense.expenseDate),
@@ -53,12 +63,14 @@ class AddEditExpenseViewModel(
     fun loadCategories(businessId: String) {
         viewModelScope.launch {
             val cats = expenseRepository.getCategories(businessId)
-            _state.update { it.copy(existingCategories = cats) }
+            _state.update {
+                it.copy(existingCategories = (DEFAULT_CATEGORIES + cats).distinct())
+            }
         }
     }
 
     fun onTitleChanged(value: String)       { _state.update { it.copy(title = value, titleError = null) } }
-    fun onAmountChanged(value: String)      { _state.update { it.copy(amount = value, amountError = null) } }
+    fun onAmountChanged(value: Long)      { _state.update { it.copy(amount = value, amountError = null) } }
     fun onCategoryChanged(value: String)    { _state.update { it.copy(category = value, categoryError = null) } }
     fun onNotesChanged(value: String)       { _state.update { it.copy(notes = value) } }
     fun onDateChanged(date: LocalDate)      { _state.update { it.copy(expenseDate = date) } }
@@ -78,9 +90,8 @@ class AddEditExpenseViewModel(
             _state.update { it.copy(titleError = "Title is required") }
             hasError = true
         }
-        val amountLong = s.amount.replace(",", "").toDoubleOrNull()
-            ?.let { (it * 100).toLong() }
-        if (amountLong == null || amountLong <= 0) {
+        val amountLong = s.amount
+        if (amountLong <= 0) {
             _state.update { it.copy(amountError = "Enter a valid amount") }
             hasError = true
         }
@@ -97,7 +108,7 @@ class AddEditExpenseViewModel(
                 request = UpsertExpenseRequest(
                     id = s.expenseId ?: UUID.randomUUID().toString(),
                     title = s.title.trim(),
-                    amount = amountLong!!,
+                    amount = amountLong,
                     category = s.category.trim(),
                     notes = s.notes.trimOrNull(),
                     expenseDate = s.expenseDate.toString(),
@@ -113,9 +124,10 @@ class AddEditExpenseViewModel(
                     if (!s.isEditMode) {
                         analytics.trackEvent("expense_created", bundleOf(
                             "category" to s.category,
-                            "amount_kobo" to (amountLong ?: 0L)
+                            "amount_kobo" to amountLong
                         ))
                     }
+                    clearFields()
                     _events.emit(AddEditExpenseEvent.Saved)
                 }
                 is Resource.Error -> {
@@ -124,6 +136,14 @@ class AddEditExpenseViewModel(
                 }
                 else -> Unit
             }
+        }
+    }
+
+    fun clearFields() {
+        _state.update {
+            AddEditExpenseUiState(
+                existingCategories = it.existingCategories
+            )
         }
     }
 
@@ -136,13 +156,13 @@ class AddEditExpenseViewModel(
 data class AddEditExpenseUiState(
     val expenseId: String? = null,
     val title: String = "",
-    val amount: String = "",
+    val amount: Long = 0,
     val category: String = "",
     val notes: String = "",
     val expenseDate: LocalDate = LocalDate.now(),
     val isEditMode: Boolean = false,
     val isLoading: Boolean = false,
-    val existingCategories: List<String> = emptyList(),
+    val existingCategories: List<String> = AddEditExpenseViewModel.DEFAULT_CATEGORIES,
     val titleError: String? = null,
     val amountError: String? = null,
     val categoryError: String? = null

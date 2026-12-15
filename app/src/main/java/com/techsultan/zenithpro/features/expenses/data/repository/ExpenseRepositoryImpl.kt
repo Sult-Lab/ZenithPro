@@ -15,7 +15,10 @@ import com.techsultan.zenithpro.features.expenses.data.mapper.toEntity
 import com.techsultan.zenithpro.features.expenses.data.remote.ExpenseDto
 import com.techsultan.zenithpro.features.expenses.data.remote.UpsertExpenseRequest
 import com.techsultan.zenithpro.features.expenses.domain.repository.ExpenseRepository
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +26,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.time.Instant
 import java.util.Objects.isNull
 
@@ -30,6 +35,7 @@ class ExpenseRepositoryImpl(
     private val expenseDao: ExpenseDao,
     private val postgrest: Postgrest,
     private val networkMonitor: NetworkMonitor,
+    private val supabase: SupabaseClient
 ) : ExpenseRepository {
 
 
@@ -116,9 +122,9 @@ class ExpenseRepositoryImpl(
             Resource.Success(
                 expenseDao.getSummary(
                     businessId = businessId,
-                    from       = filter.from.toString(),
-                    to         = filter.to.toString(),
-                    category   = filter.category
+                    from = filter.from.toString(),
+                    to = filter.to.toString(),
+                    category = filter.category
                 )
             )
         } catch (e: Exception) {
@@ -201,10 +207,8 @@ class ExpenseRepositoryImpl(
 
     internal suspend fun pushDelete(expenseId: String) {
         try {
-            postgrest.from("expenses")
-                .update(mapOf("deleted_at" to Instant.now().toString())) {
-                    filter { eq("id", expenseId) }
-                }
+            postgrest.rpc("soft_delete_expense", buildJsonObject { put("p_id", expenseId) })
+            Log.d("ExpenseRepo", "pushDelete: synced $expenseId")
             expenseDao.hardDelete(expenseId)
         } catch (e: Exception) {
             Log.w("ExpenseRepo", "pushDelete failed for $expenseId: ${e.message}")

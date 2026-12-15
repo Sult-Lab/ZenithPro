@@ -155,9 +155,6 @@ fun AddEditCustomerScreen(
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 enabled = !state.isLoading,
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00C853)
-                )
             ) {
                 if (state.isLoading) {
                     CircularProgressIndicator(

@@ -570,7 +570,7 @@ private fun DebtPaymentSheet(
                     .fillMaxWidth()
                     .height(52.dp),
                 shape    = RoundedCornerShape(10.dp),
-                colors   = ButtonDefaults.buttonColors(containerColor = Color(0xFF00C853)),
+           //     colors   = ButtonDefaults.buttonColors(containerColor = Color(0xFF00C853)),
                 enabled  = (amountText.toLongOrNull() ?: 0L) in 1..outstanding
             ) {
                 Text("Confirm payment", fontWeight = FontWeight.Bold)

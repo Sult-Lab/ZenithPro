@@ -2,6 +2,7 @@ package com.techsultan.zenithpro.features.expenses.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,26 +12,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -50,6 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.techsultan.zenithpro.core.components.CustomTextField
+import com.techsultan.zenithpro.core.components.ZenithTopAppBar
 import com.techsultan.zenithpro.features.expenses.data.local.ExpenseEntity
 import com.techsultan.zenithpro.features.expenses.viewmodel.AddEditExpenseViewModel
 import org.koin.androidx.compose.koinViewModel
@@ -92,10 +91,8 @@ fun AddEditExpenseScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(if (state.isEditMode) "Edit expense" else "New expense")
-                },
+            ZenithTopAppBar(
+                title = if (state.isEditMode) "Edit expense" else "New expense",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
@@ -113,56 +110,54 @@ fun AddEditExpenseScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Title
-            OutlinedTextField(
-                value         = state.title,
+            CustomTextField(
+                value = state.title,
                 onValueChange = viewModel::onTitleChanged,
-                label         = { Text("Title *") },
-                modifier      = Modifier.fillMaxWidth(),
-                isError       = state.titleError != null,
-                supportingText = state.titleError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
-                shape         = RoundedCornerShape(10.dp)
+                label = "Title *",
+                placeholder = "Enter title",
+                error = state.titleError
             )
 
             // Amount
-            OutlinedTextField(
-                value = state.amount,
-                onValueChange = viewModel::onAmountChanged,
-                label = { Text("Amount *") },
-                prefix = { Text("₦") },
-                modifier = Modifier.fillMaxWidth(),
-                isError = state.amountError != null,
-                supportingText = state.amountError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                shape = RoundedCornerShape(10.dp)
+            CustomTextField(
+                value = if (state.amount == 0L) "" else state.amount.toString(),
+                onValueChange = { input ->
+                    val parsed = input.filter { it.isDigit() }.toLongOrNull() ?: 0L
+                    viewModel.onAmountChanged(parsed)
+                },
+                label = "Amount *",
+                placeholder = "Enter amount",
+                prefix = "₦",
+                error = state.amountError,
+                keyboardType = KeyboardType.Number
             )
 
             // Category with autocomplete
             ExposedDropdownMenuBox(
-                expanded         = showCategoryDropdown && state.existingCategories.isNotEmpty(),
+                expanded = showCategoryDropdown && state.existingCategories.isNotEmpty(),
                 onExpandedChange = { showCategoryDropdown = it }
             ) {
-                OutlinedTextField(
-                    value         = state.category,
-                    onValueChange = { viewModel.onCategoryChanged(it); showCategoryDropdown = true },
-                    label         = { Text("Category *") },
-                    modifier      = Modifier.fillMaxWidth().menuAnchor(),
-                    isError       = state.categoryError != null,
-                    supportingText = state.categoryError?.let {
-                        { Text(it, color = MaterialTheme.colorScheme.error) }
+                CustomTextField(
+                    value = state.category,
+                    onValueChange = {
+                        viewModel.onCategoryChanged(it)
+                        showCategoryDropdown = true
                     },
-                    trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(showCategoryDropdown) },
-                    shape         = RoundedCornerShape(10.dp)
+                    label = "Category *",
+                    placeholder = "Select or enter category",
+                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+                    error = state.categoryError,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(showCategoryDropdown) }
                 )
                 ExposedDropdownMenu(
-                    expanded         = showCategoryDropdown &&
-                            state.existingCategories.isNotEmpty(),
+                    expanded = showCategoryDropdown && state.existingCategories.isNotEmpty(),
                     onDismissRequest = { showCategoryDropdown = false }
                 ) {
                     state.existingCategories
                         .filter { it.contains(state.category, ignoreCase = true) }
                         .forEach { suggestion ->
                             DropdownMenuItem(
-                                text    = { Text(suggestion) },
+                                text = { Text(suggestion) },
                                 onClick = {
                                     viewModel.onCategoryChanged(suggestion)
                                     showCategoryDropdown = false
@@ -173,35 +168,37 @@ fun AddEditExpenseScreen(
             }
 
             // Date picker
-            OutlinedTextField(
-                value = state.expenseDate.format(
-                    DateTimeFormatter.ofPattern("MMM d, yyyy")),
-                onValueChange = {},
-                label = { Text("Date") },
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { showDatePicker = true },
-                enabled = false,
-                trailingIcon = {
-                    Icon(Icons.Default.CalendarToday, contentDescription = null)
-                },
-                colors = OutlinedTextFieldDefaults.colors(
-                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                    disabledBorderColor = MaterialTheme.colorScheme.outline,
-                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                shape = RoundedCornerShape(10.dp)
-            )
+                    .clickable { showDatePicker = true }
+            ) {
+                CustomTextField(
+                    value = state.expenseDate.format(DateTimeFormatter.ofPattern("MMM d, yyyy")),
+                    onValueChange = {},
+                    label = "Date",
+                    placeholder = "Select date",
+                    readOnly = true,
+                    trailingIcon = {
+                        IconButton(onClick = { showDatePicker = true }) {
+                            Icon(Icons.Default.CalendarToday, contentDescription = "Select date")
+                        }
+                    }
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { showDatePicker = true }
+                )
+            }
 
             // Notes
-            OutlinedTextField(
-                value         = state.notes,
+            CustomTextField(
+                value = state.notes,
                 onValueChange = viewModel::onNotesChanged,
-                label         = { Text("Notes (optional)") },
-                modifier      = Modifier.fillMaxWidth(),
-                minLines      = 3,
-                shape         = RoundedCornerShape(10.dp)
+                label = "Notes (optional)",
+                placeholder = "Enter notes",
+                minLines = 3
             )
 
             Spacer(Modifier.height(8.dp))
@@ -211,7 +208,6 @@ fun AddEditExpenseScreen(
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 enabled  = !state.isLoading,
                 shape    = RoundedCornerShape(10.dp),
-                colors   = ButtonDefaults.buttonColors(containerColor = Color(0xFF00C853))
             ) {
                 if (state.isLoading) {
                     CircularProgressIndicator(
