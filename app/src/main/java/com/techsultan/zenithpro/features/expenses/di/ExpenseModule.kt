@@ -18,7 +18,8 @@ val expenseModule = module {
         ExpenseRepositoryImpl(
             expenseDao = get(),
             postgrest = get(),
-            networkMonitor = get()
+            networkMonitor = get(),
+            supabase = get()
         )
     }
 

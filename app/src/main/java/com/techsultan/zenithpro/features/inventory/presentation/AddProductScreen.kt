@@ -849,7 +849,7 @@ fun AddProductScreen(
                         .clickable(enabled = false) {},
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = Color(0xFF00C853))
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary,)
                 }
             }
         }
@@ -1037,7 +1037,7 @@ fun ManageVariationsBottomSheet(
                         .weight(1f)
                         .height(56.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00C853))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary,)
                 ) {
                     Text("Apply Variations")
                 }
@@ -1067,7 +1067,7 @@ fun VariationTypeSection(
                 Icon(
                     imageVector = variationType.icon,
                     contentDescription = null,
-                    tint = Color(0xFF00C853)
+                    tint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 
@@ -1127,13 +1127,13 @@ fun VariationTypeSection(
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = null,
-                        tint = Color(0xFF00C853),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "Add ${variationType.title} Item",
-                        color = Color(0xFF00C853),
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.bodyMedium
                     )
