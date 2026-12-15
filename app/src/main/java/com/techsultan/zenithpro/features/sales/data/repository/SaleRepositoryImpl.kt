@@ -272,10 +272,9 @@ class SaleRepositoryImpl(
         request: DebtPaymentRequest
     ): Resource<Unit> = withContext(Dispatchers.IO) {
         try {
-            val amountKobo = request.amount * 100
             val response = functions.invoke(
                 function = "record_debt_payment",
-                body     = request.copy(amount = amountKobo)
+                body     = request.copy(amount = request.amount)
             )
 
             val result = response.body<DebtPaymentResponse>()
@@ -288,7 +287,7 @@ class SaleRepositoryImpl(
                     saleId = request.saleId,
                     customerId = request.customerId,
                     staffId = sessionManager.userId,
-                    amount = amountKobo,
+                    amount = request.amount,
                     paymentMethod = request.paymentMethod,
                     notes = request.notes,
                     paidAt = Instant.now().toString(),
@@ -297,13 +296,13 @@ class SaleRepositoryImpl(
             )
 
             analytics.trackEvent("debt_payment_recorded", bundleOf(
-                "amount_kobo" to amountKobo
+                "amount_kobo" to request.amount,
             ))
 
             val existingSale = saleDao.getSaleById(request.saleId)
             existingSale?.let { saleWithItems ->
                 val sale = saleWithItems.sale
-                val newAmountPaid = sale.amountPaid + amountKobo
+                val newAmountPaid = sale.amountPaid + request.amount
                 val newDebt = maxOf(0L, sale.totalAmount - newAmountPaid)
                 val newStatus = if (newDebt <= 0L) SaleStatus.COMPLETED else SaleStatus.PARTIAL
 

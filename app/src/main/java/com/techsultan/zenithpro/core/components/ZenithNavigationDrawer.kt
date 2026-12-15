@@ -34,6 +34,7 @@ fun ZenithNavigationDrawer(
     content: @Composable () -> Unit
 ) {
     ModalNavigationDrawer(
+        modifier = Modifier.navigationBarsPadding(),
         drawerState = drawerState,
         gesturesEnabled = gesturesEnabled,
         drawerContent = {
